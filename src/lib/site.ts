@@ -26,9 +26,9 @@ export const FOUNDER = {
   name: "Muthusekar",
   role: "Founder & master craftsman",
   since: 2000,
-  portrait: { src: "/images/founder/muthusekar.webp", width: 842, height: 1500 },
-  face: "/images/founder/muthusekar-face.webp",
-  alt: "Muthusekar, founder of Timberfry Studios, sitting on a garden bench",
+  portrait: { src: "/images/founder/muthusekar-portrait.webp", width: 1536, height: 1480 },
+  face: "/images/founder/muthusekar-avatar.webp",
+  alt: "Muthusekar, founder of Timberfry Studios, standing with his arms folded in front of a slatted wooden wall",
 } as const;
 
 /** When the legal pages last changed; shown on each page and in the sitemap. */

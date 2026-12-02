@@ -197,7 +197,7 @@ function ConsultationDialog({ onClose }: { onClose: () => void }) {
             fill
             sizes="400px"
             className="object-cover"
-            style={{ objectPosition: "32% 70%" }}
+            style={{ objectPosition: "52% 50%" }}
           />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-ink/35" />
           <div className="absolute left-6 top-6 flex items-center gap-2.5 text-ivory">

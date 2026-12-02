@@ -50,8 +50,8 @@
   background: var(--color-linen);
   box-shadow: 0 44px 80px -44px rgba(8, 9, 11, 0.5);
 }
-/* Him on the bench, with the poinsettias over his shoulder. */
-.fd-photo img { object-position: 34% 74%; }
+/* He stands a touch right of centre; keep both folded arms in the frame. */
+.fd-photo img { object-position: 52% 50%; }
 
 .fd-caption {
   position: absolute;
