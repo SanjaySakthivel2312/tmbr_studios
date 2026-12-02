@@ -1,0 +1,409 @@
+/* =========================================================================
+   The floating WhatsApp button and its chat card (whatsapp-widget.tsx).
+   ========================================================================= */
+
+.wa {
+  --wa-green: #25d366;
+  --wa-green-deep: #1ebe5b;
+  --wa-wall: #efe9dc;
+  position: fixed;
+  right: max(16px, calc(env(safe-area-inset-right) + 16px));
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 16px));
+  /* Under the site header (z-50), so the phone menu covers it. */
+  z-index: 48;
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .wa {
+    right: 28px;
+    bottom: 28px;
+  }
+}
+.wa > * { pointer-events: auto; }
+
+/* ---- The button ---- */
+
+.wa-fab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 26px;
+  scale: 0.6;
+  transition:
+    opacity 0.3s ease,
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.5s;
+}
+.wa[data-show] .wa-fab {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  scale: 1;
+  transition:
+    opacity 0.35s ease,
+    translate 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0s;
+}
+
+.wa-fab-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--wa-green);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 14px 30px -12px rgba(8, 9, 11, 0.6);
+  transition:
+    background-color 0.3s ease,
+    scale 0.3s ease;
+}
+.wa-fab:hover .wa-fab-disc { scale: 1.06; }
+.wa-fab:focus-visible { outline: none; }
+.wa-fab:focus-visible .wa-fab-disc {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+.wa-fab-icon,
+.wa-fab-x {
+  position: absolute;
+  transition:
+    opacity 0.25s ease,
+    rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.35s ease;
+}
+.wa-fab-icon {
+  width: 28px;
+  height: 28px;
+}
+.wa-fab-x {
+  width: 24px;
+  height: 24px;
+  color: var(--color-ivory);
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.6;
+}
+.wa-fab[aria-expanded="true"] .wa-fab-icon {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.6;
+}
+.wa-fab[aria-expanded="true"] .wa-fab-x {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+}
+
+/* Two soft rings when the button first rises in. */
+.wa[data-show] .wa-fab-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--wa-green);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  animation: wa-ping 1.8s ease-out 0.6s 2;
+}
+@keyframes wa-ping {
+  0% { opacity: 0.75; scale: 1; }
+  100% { opacity: 0; scale: 1.65; }
+}
+
+/* With a mouse, a label slides out beside the button. */
+.wa-fab-label {
+  margin-right: 12px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px rgba(156, 125, 76, 0.22),
+    0 10px 24px -14px rgba(8, 9, 11, 0.55);
+  opacity: 0;
+  translate: 12px 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wa-fab:hover .wa-fab-label,
+  .wa-fab:focus-visible .wa-fab-label {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.wa-fab[aria-expanded="true"] .wa-fab-label { opacity: 0; }
+
+/* ---- The chat card ---- */
+
+.wa-card {
+  width: min(360px, calc(100vw - 32px));
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--wa-wall);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px rgba(156, 125, 76, 0.22),
+    0 30px 60px -24px rgba(8, 9, 11, 0.6);
+}
+
+.wa-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 14px 16px;
+  background: var(--color-olive);
+  color: var(--color-ivory);
+}
+.wa-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--color-ivory);
+}
+.wa-avatar img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.wa-avatar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--wa-green);
+  box-shadow: 0 0 0 2px var(--color-olive);
+}
+.wa-who {
+  flex: 1;
+  min-width: 0;
+}
+.wa-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.wa-status {
+  margin: 3px 0 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-sand);
+}
+.wa-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ivory);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.wa-close:hover { background: rgba(255, 255, 255, 0.12); }
+.wa-close:focus-visible {
+  outline: 2px solid var(--wa-green);
+  outline-offset: 1px;
+}
+.wa-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.wa-body {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 4px;
+  /* A faint dotted wallpaper, like a chat. */
+  background: radial-gradient(rgba(156, 125, 76, 0.16) 1px, transparent 1.3px) 0 0 / 14px 14px;
+}
+.wa-day {
+  justify-self: center;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+  color: var(--color-umber);
+}
+.wa-thread {
+  display: grid;
+  min-height: 42px;
+}
+.wa-bubble {
+  position: relative;
+  justify-self: start;
+  max-width: 90%;
+  margin: 0;
+  padding: 9px 12px 20px;
+  border-radius: 4px 14px 14px 14px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 1px 1px rgba(8, 9, 11, 0.08);
+}
+.wa-bubble::after {
+  content: attr(data-time);
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+  font-size: 10px;
+  color: #8b897f;
+}
+.wa-typing {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 4px 14px 14px 14px;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(8, 9, 11, 0.08);
+}
+.wa-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #9a978d;
+  animation: wa-dot 1.2s ease-in-out infinite;
+}
+.wa-typing i:nth-child(2) { animation-delay: 0.15s; }
+.wa-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes wa-dot {
+  0%, 60%, 100% { translate: 0 0; opacity: 0.5; }
+  30% { translate: 0 -3px; opacity: 1; }
+}
+
+.wa-label {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-umber);
+}
+.wa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wa-chip {
+  padding: 6px 11px;
+  border: 1px solid rgba(67, 67, 65, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.wa-chip:hover { border-color: var(--color-ink); }
+.wa-chip[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+.wa-chip:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+.wa-text {
+  width: 100%;
+  margin-top: 2px;
+  padding: 10px 12px;
+  border: 1px solid rgba(67, 67, 65, 0.2);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: none;
+}
+.wa-text:focus {
+  border-color: transparent;
+  outline: 2px solid var(--wa-green);
+}
+
+.wa-foot {
+  display: grid;
+  gap: 7px;
+  padding: 12px 16px 14px;
+}
+.wa-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--wa-green);
+  color: #0b2e1a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    translate 0.25s ease;
+}
+.wa-send:hover {
+  background: var(--wa-green-deep);
+  translate: 0 -1px;
+}
+.wa-send:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.wa-send svg {
+  width: 18px;
+  height: 18px;
+}
+.wa-note {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-umber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-fab,
+  .wa[data-show] .wa-fab,
+  .wa-fab-label { transition: opacity 0.2s ease, visibility 0s; translate: none; scale: none; }
+  .wa[data-show] .wa-fab-disc::after,
+  .wa-typing i { animation: none; }
+}

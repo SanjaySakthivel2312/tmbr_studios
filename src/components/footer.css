@@ -1,0 +1,276 @@
+/* =========================================================================
+   Footer (footer.tsx): link columns over a giant, scroll-scrubbed wordmark.
+   Style it with --vs-wordmark-footer-bg, -ink, -mark, -display, -text, -pad,
+   -gap and -min-h.
+   ========================================================================= */
+
+.vs-wordmark-footer {
+  --vs-wordmark-footer-bg: #ebe5d9;              /* the footer surface */
+  --vs-wordmark-footer-ink: #161412;             /* links and small type */
+  --vs-wordmark-footer-mark: var(--vs-wordmark-footer-ink); /* the giant wordmark */
+  --vs-wordmark-footer-line: color-mix(in srgb, var(--vs-wordmark-footer-ink) 16%, transparent);
+  --vs-wordmark-footer-display: var(--font-display), "Oswald", "Arial Narrow", Impact, sans-serif;
+  --vs-wordmark-footer-text: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vs-wordmark-footer-pad: clamp(1.25rem, 3.4vw, 3rem);
+  /* The footer sizes to its content; set 100vh for a full-screen footer
+     (the wordmark then sinks to the bottom, leaving a gap above it). */
+  --vs-wordmark-footer-min-h: 0px;
+  /* The space between the link columns and the wordmark. */
+  --vs-wordmark-footer-gap: clamp(2.5rem, 7vw, 6.5rem);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--vs-wordmark-footer-min-h);
+  padding: calc(var(--vs-wordmark-footer-pad) * 1.15) var(--vs-wordmark-footer-pad) calc(var(--vs-wordmark-footer-pad) * 0.7);
+  background: var(--vs-wordmark-footer-bg);
+  color: var(--vs-wordmark-footer-ink);
+  overflow: hidden;
+  font: 400 clamp(0.875rem, 0.8rem + 0.2vw, 1rem) / 1.45 var(--vs-wordmark-footer-text);
+  -webkit-font-smoothing: antialiased;
+}
+.vs-wordmark-footer *,
+.vs-wordmark-footer *::before,
+.vs-wordmark-footer *::after { box-sizing: border-box; }
+
+.vs-wordmark-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2.5rem;
+}
+.vs-wordmark-footer-cols {
+  flex: 1;
+  max-width: 54rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.6rem clamp(1.25rem, 4vw, 4.5rem);
+  margin: 0;
+}
+.vs-wordmark-footer-col h3 {
+  margin: 0 0 1.05rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+.vs-wordmark-footer-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.42rem;
+}
+.vs-wordmark-footer-col address {
+  font-style: normal;
+  display: grid;
+  gap: 0.42rem;
+  overflow-wrap: anywhere;
+}
+.vs-wordmark-footer a {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  width: fit-content;
+  outline: none;
+  border-radius: 2px;
+}
+.vs-wordmark-footer-col a { font-weight: 500; }
+.vs-wordmark-footer-col a::after { /* the underline: draws in from the left, leaves to the right */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.08em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.vs-wordmark-footer-col a:hover::after,
+.vs-wordmark-footer-col a:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+.vs-wordmark-footer a:focus-visible {
+  box-shadow: 0 0 0 2px var(--vs-wordmark-footer-bg), 0 0 0 3.5px var(--vs-wordmark-footer-ink);
+}
+.vs-wordmark-footer-col .is-ext::before {
+  content: "\2197";
+  position: absolute;
+  right: -1.05em;
+  top: 0;
+  font-size: 0.8em;
+  opacity: 0.45;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+}
+.vs-wordmark-footer-col .is-ext:hover::before {
+  transform: translate(0.15em, -0.15em);
+  opacity: 1;
+}
+
+/* ---- Back to top ---- */
+
+.vs-wordmark-footer-up {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+.vs-wordmark-footer-up i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--vs-wordmark-footer-ink) 40%, transparent),
+    inset 0 0 0 1px var(--vs-wordmark-footer-line);
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.vs-wordmark-footer-up i::before { /* the fill that rises on hover */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--vs-wordmark-footer-ink);
+  transform: translateY(101%);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.vs-wordmark-footer-up svg {
+  position: relative;
+  grid-area: 1 / 1;
+  width: 1.05rem;
+  height: 1.05rem;
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1), color 0.3s;
+}
+.vs-wordmark-footer-up svg + svg { transform: translateY(2.6rem); }
+.vs-wordmark-footer-up:hover i::before,
+.vs-wordmark-footer-up:focus-visible i::before { transform: translateY(0); }
+.vs-wordmark-footer-up:hover svg,
+.vs-wordmark-footer-up:focus-visible svg {
+  color: var(--vs-wordmark-footer-bg);
+  transform: translateY(-2.6rem);
+}
+.vs-wordmark-footer-up:hover svg + svg,
+.vs-wordmark-footer-up:focus-visible svg + svg { transform: translateY(0); }
+.vs-wordmark-footer-up:active i {
+  transform: scale(0.92);
+  transition-duration: 0.12s;
+}
+.vs-wordmark-footer-up:focus-visible i {
+  outline: 1.5px solid var(--vs-wordmark-footer-ink);
+  outline-offset: 3px;
+}
+
+/* ---- The wordmark ---- */
+
+.vs-wordmark-footer-mark {
+  position: relative;
+  margin: auto 0 0;
+  padding: var(--vs-wordmark-footer-gap) 0 0.04em;
+  color: var(--vs-wordmark-footer-mark);
+  font: 700 16vw / 0.84 var(--vs-wordmark-footer-display);
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vs-wordmark-footer-word {
+  display: inline-block;
+  margin-left: -0.02em;
+}
+.vs-wordmark-footer-l {
+  display: inline-block;
+  vertical-align: top;
+  padding: 0.02em 0.09em 0.07em;
+  margin: 0 -0.09em -0.07em;
+  will-change: transform;
+}
+.vs-wordmark-footer[data-mark-reveal="rise"] .vs-wordmark-footer-l,
+.vs-wordmark-footer[data-mark-reveal="mask"] .vs-wordmark-footer-l { overflow: hidden; }
+.vs-wordmark-footer-l > span {
+  display: inline-block;
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+.vs-wordmark-footer-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Until the script takes over, letters wait below their masks (motion only),
+   so a page that loads near the bottom doesn't flash the whole word first. */
+html[data-motion="on"] .vs-wordmark-footer[data-mark-reveal="rise"]:not([data-ready]) .vs-wordmark-footer-l > span {
+  transform: translate3d(0, 108%, 0) rotate(6deg);
+}
+
+/* ---- The base line ---- */
+
+.vs-wordmark-footer-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--vs-wordmark-footer-line);
+  font-size: 0.8rem;
+}
+.vs-wordmark-footer-base > span {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.vs-wordmark-footer-base nav {
+  display: flex;
+  gap: 1.4rem;
+}
+.vs-wordmark-footer-base nav a {
+  opacity: 0.6;
+  transition: opacity 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+.vs-wordmark-footer-base nav a:hover,
+.vs-wordmark-footer-base nav a:focus-visible { opacity: 1; }
+
+@media (max-width: 760px) {
+  .vs-wordmark-footer-top {
+    flex-direction: column;
+    gap: 2.4rem;
+  }
+  .vs-wordmark-footer-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.8rem 1.5rem;
+    width: 100%;
+  }
+  .vs-wordmark-footer-base { font-size: 0.75rem; }
+}
+
+@media (forced-colors: active) {
+  .vs-wordmark-footer-up i::before { background: CanvasText; }
+}
+
+/* Opening hours under the address, a step quieter than the links. */
+.vs-wordmark-footer-hours {
+  margin-bottom: 0.3rem;
+  opacity: 0.6;
+}

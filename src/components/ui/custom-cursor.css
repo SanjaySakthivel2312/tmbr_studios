@@ -1,0 +1,99 @@
+/* The site's cursor (ui/custom-cursor.tsx). Only drawn with a mouse; the
+   component adds html.has-cc, which hides the system cursor except in text
+   fields. */
+
+html.has-cc,
+html.has-cc * { cursor: none !important; }
+html.has-cc :is(input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+/* No box of its own: a fixed wrapper would be a stacking context, and the
+   ring's difference blend would then mix with the wrapper instead of the page. */
+.cc { display: contents; }
+
+.cc-dot,
+.cc-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cc[data-on] > * { opacity: 1; }
+
+/* Centred by margins: GSAP owns the outer elements' transforms. */
+.cc-dot > span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 999px;
+  background: var(--color-terracotta);
+  transition:
+    scale 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.cc-ring { mix-blend-mode: difference; }
+.cc-ring-in {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  transition:
+    scale 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.25s ease;
+}
+.cc-label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 0.2s ease,
+    scale 0.3s ease;
+}
+
+/* Links and buttons: an inverting bubble. */
+.cc[data-mode="link"] .cc-ring-in {
+  scale: 1.5;
+  background: #fff;
+}
+.cc[data-mode="link"] .cc-dot > span { scale: 0; }
+
+/* Labelled: a terracotta disc with its word. */
+.cc[data-mode="label"] .cc-ring { mix-blend-mode: normal; }
+.cc[data-mode="label"] .cc-ring-in {
+  scale: 2.2;
+  border-color: transparent;
+  background: var(--color-terracotta);
+  box-shadow: 0 10px 24px -10px rgba(8, 9, 11, 0.45);
+}
+.cc[data-mode="label"] .cc-label {
+  opacity: 1;
+  scale: calc(1 / 2.2);
+}
+.cc[data-mode="label"] .cc-dot > span { scale: 0; }
+
+/* Text fields keep the system cursor; elements with their own hide this one. */
+.cc[data-mode="text"] .cc-ring-in,
+.cc[data-mode="hide"] .cc-ring-in,
+.cc[data-mode="text"] .cc-dot > span,
+.cc[data-mode="hide"] .cc-dot > span {
+  opacity: 0;
+  scale: 0.4;
+}
+
+.cc[data-down] .cc-ring-in { transform: scale(0.82); }

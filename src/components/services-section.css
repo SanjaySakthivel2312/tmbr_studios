@@ -1,0 +1,389 @@
+/* =========================================================================
+   Services: the atelier's disciplines as sample boards (services-section.tsx)
+
+   Default (phones, tablets): the boards stacked; the open one grows down.
+   >= 1024px: a row of tall boards; the open one widens and the rest stand as
+   spines with their names running up them.
+   ========================================================================= */
+
+.sv {
+  position: relative;
+  padding-block: clamp(96px, 9vw, 128px);
+  background: #08090B;
+  color: var(--color-ivory);
+  border-top: 1px solid rgba(212, 180, 131, 0.16);
+  overflow: clip;
+}
+
+.sv-inner {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 2.5vw, 32px);
+}
+
+.sv-boards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.sv-board {
+  position: relative;
+  isolation: isolate;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #141518;
+  border: 1px solid rgba(212, 180, 131, 0.12);
+  box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.7);
+  transition: height 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.sv-board[data-open="true"] { height: clamp(430px, 112vw, 540px); }
+
+/* ---- The photograph and its veil ---- */
+
+.sv-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.sv-media img {
+  scale: 1.14;
+  filter: saturate(0.6) brightness(0.5);
+  transition:
+    scale 1.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.8s ease;
+}
+.sv-board[data-open="true"] .sv-media img {
+  scale: 1;
+  filter: saturate(0.95) brightness(0.82);
+}
+.sv-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(20, 21, 16, 0.2) 0%, rgba(20, 21, 16, 0.18) 38%, rgba(20, 21, 16, 0.9) 100%);
+}
+
+/* ---- The whole board is the toggle ---- */
+
+.sv-h { margin: 0; }
+.sv-tab {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.sv-board[data-open="true"] .sv-tab { cursor: default; }
+.sv-tab:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: -5px;
+}
+
+.sv-no {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  z-index: 2;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(243, 240, 232, 0.82);
+  pointer-events: none;
+  transition:
+    left 0.75s cubic-bezier(0.65, 0, 0.35, 1),
+    translate 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.sv-plus {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 240, 232, 0.4);
+  color: var(--color-ivory);
+  pointer-events: none;
+  transition:
+    rotate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.3s ease,
+    scale 0.4s ease;
+}
+.sv-plus svg { width: 15px; height: 15px; }
+.sv-board[data-open="true"] .sv-plus {
+  rotate: 45deg;
+  border-color: transparent;
+  background: var(--color-terracotta);
+}
+
+.sv-spine { display: none; }
+
+/* ---- Name, description, tags ---- */
+
+.sv-content {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  bottom: 22px;
+  z-index: 2;
+  pointer-events: none;
+}
+/* Stacked, the open board's text can use its full width: the number and the
+   close mark sit up at its top. */
+@media (max-width: 1023px) {
+  .sv-content {
+    transition:
+      left 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+      right 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .sv-board[data-open="true"] .sv-content {
+    left: 22px;
+    right: 22px;
+  }
+}
+.sv-name {
+  margin: 0;
+  font-size: clamp(1.1rem, 4.6vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-wrap: balance;
+}
+
+/* The body opens downwards (0fr -> 1fr) and its parts follow in turn. */
+.sv-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s linear 0.6s;
+}
+.sv-board[data-open="true"] .sv-body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.1s,
+    visibility 0s;
+}
+.sv-body-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.sv-desc,
+.sv-foot {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.25s ease,
+    translate 0.4s ease;
+}
+.sv-board[data-open="true"] :is(.sv-desc, .sv-foot) {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.6s ease 0.4s,
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+}
+.sv-board[data-open="true"] .sv-foot { transition-delay: 0.5s; }
+
+.sv-desc {
+  max-width: 46ch;
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(243, 240, 232, 0.88);
+}
+.sv-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+}
+.sv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sv-tags li {
+  padding: 5px 11px;
+  border: 1px solid rgba(243, 240, 232, 0.3);
+  border-radius: 999px;
+  background: rgba(8, 9, 11, 0.28);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ebe5d8;
+}
+.sv-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.sv-cta svg { width: 15px; height: 15px; }
+.sv-cta:hover {
+  background: var(--color-terracotta);
+  color: #fff;
+}
+.sv-cta:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+/* Counts down to the next board while they take turns on their own. */
+.sv-countdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 3px;
+  background: var(--color-terracotta);
+  transform-origin: 0 50%;
+  animation: sv-count 5.5s linear forwards;
+  pointer-events: none;
+}
+@keyframes sv-count {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---- A row of tall boards ---- */
+
+@media (min-width: 1024px) {
+  .sv-boards {
+    flex-direction: row;
+    height: clamp(500px, 64vh, 620px);
+  }
+  .sv-board {
+    flex: 1 1 0;
+    min-width: 0;
+    height: auto;
+    transition: flex-grow 0.85s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .sv-board[data-open="true"] {
+    flex-grow: 6.5;
+    height: auto;
+  }
+
+  .sv-no {
+    top: 24px;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .sv-board[data-open="true"] .sv-no {
+    left: 32px;
+    translate: 0 0;
+  }
+  .sv-plus {
+    top: 54px;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+  .sv-board[data-open="true"] .sv-plus {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  /* The closed board's name runs up its spine. */
+  .sv-spine {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    z-index: 2;
+    display: block;
+    max-height: calc(100% - 120px);
+    overflow: hidden;
+    translate: -50% 0;
+    rotate: 180deg;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: rgba(243, 240, 232, 0.92);
+    pointer-events: none;
+    transition: opacity 0.4s ease 0.35s;
+  }
+  .sv-board[data-open="true"] .sv-spine {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .sv-content {
+    left: 34px;
+    right: 34px;
+    bottom: 30px;
+  }
+  .sv-name {
+    max-width: 18ch;
+    font-size: clamp(1.9rem, 2.7vw, 2.7rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    opacity: 0;
+    translate: 0 20px;
+    transition:
+      opacity 0.2s ease,
+      translate 0.3s ease;
+  }
+  .sv-board[data-open="true"] .sv-name {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.6s ease 0.3s,
+      translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+  }
+  .sv-desc { font-size: 16px; }
+}
+
+/* ---- Motion ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .sv-board { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-board,
+  .sv-media img,
+  .sv-no,
+  .sv-plus,
+  .sv-spine,
+  .sv-name,
+  .sv-body,
+  .sv-desc,
+  .sv-foot { transition: none !important; }
+}

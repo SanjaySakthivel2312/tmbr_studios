@@ -1,0 +1,336 @@
+/* =========================================================================
+   Gallery: a contact sheet (gallery-section.tsx).
+
+   Strips of film on a sheet of proof paper: square frames between two
+   sprocketed edges, edge numbers under each frame, grease-pencil marks on
+   the picks. A loupe follows the mouse over the strips.
+   ========================================================================= */
+
+.gl-sheet {
+  --gl-paper: #faf7f0;
+  --gl-film: #151512;
+  --gl-pencil: #e2804f;
+  --gl-reb: clamp(20px, 2vw, 28px);
+  --gl-gap: clamp(4px, 0.45vw, 6px);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(16px, 2vw, 28px) clamp(12px, 2.6vw, 40px) clamp(14px, 1.8vw, 24px);
+  border: 1px solid rgba(156, 125, 76, 0.2);
+  border-radius: 6px;
+  background: var(--gl-paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 8px 18px -12px rgba(8, 9, 11, 0.18),
+    0 40px 70px -50px rgba(8, 9, 11, 0.45);
+}
+/* Paper grain. */
+.gl-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.gl-sheet-head,
+.gl-sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.gl-sheet-head { margin-bottom: clamp(24px, 2.6vw, 36px); }
+.gl-sheet-title {
+  margin: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(1.45rem, 2.3vw, 2.1rem);
+  line-height: 1;
+  color: var(--color-ink);
+  rotate: -1deg;
+}
+.gl-sheet-meta {
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-umber);
+}
+.gl-sheet-foot {
+  margin-top: clamp(16px, 2vw, 26px);
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  line-height: 1.1;
+  color: var(--color-umber);
+}
+.gl-hint-touch { display: none; }
+@media not ((hover: hover) and (pointer: fine)) {
+  .gl-hint-fine { display: none; }
+  .gl-hint-touch { display: inline; }
+}
+
+.gl-strips {
+  display: grid;
+  gap: clamp(18px, 2.3vw, 32px);
+}
+
+/* ---- A strip of film ---- */
+
+.gl-strip {
+  position: relative;
+  border-radius: 2px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='28'%3E%3Crect x='6' y='4' width='8' height='9' rx='1.8' fill='%23faf7f0'/%3E%3C/svg%3E") left top / auto var(--gl-reb) repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='28'%3E%3Crect x='6' y='15' width='8' height='9' rx='1.8' fill='%23faf7f0'/%3E%3C/svg%3E") left bottom / auto var(--gl-reb) repeat-x,
+    var(--gl-film);
+  box-shadow: 0 10px 18px -14px rgba(8, 9, 11, 0.55);
+}
+
+/* Edge printing along the top, between the sprockets and the frames. */
+.gl-edge {
+  position: absolute;
+  top: calc(var(--gl-reb) * 0.54);
+  left: calc(var(--gl-gap) + 4px);
+  right: calc(var(--gl-gap) + 4px);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(8px, 0.62vw, 9px);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-brass-light);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.gl-frames {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gl-gap);
+  margin: 0;
+  padding: var(--gl-reb) var(--gl-gap);
+  list-style: none;
+}
+.gl-cell { position: relative; }
+
+.gl-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  overflow: hidden;
+  background: #0b0b0a;
+  cursor: zoom-in;
+}
+.gl-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+.gl-frame:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+.gl-blank { cursor: default; }
+.gl-img { object-fit: cover; }
+
+/* Frame numbers, printed in the lower edge. */
+.gl-num {
+  position: absolute;
+  top: calc(100% + var(--gl-reb) * 0.12);
+  left: 2px;
+  right: 2px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(8px, 0.62vw, 9px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--color-brass-light);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* ---- Grease pencil ---- */
+
+.gl-ring,
+.gl-tick {
+  position: absolute;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--gl-pencil);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gl-ring {
+  top: -8%;
+  left: -8%;
+  width: 116%;
+  height: 116%;
+  stroke-width: 1.6;
+}
+.gl-tick {
+  top: -15%;
+  right: -7%;
+  width: 30%;
+  height: 30%;
+  stroke-width: 8;
+}
+.gl-ring path,
+.gl-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.gl-note {
+  position: absolute;
+  z-index: 3;
+  /* On the paper just above the strip, clear of the sprockets. */
+  bottom: calc(100% + var(--gl-reb) + 2px);
+  right: 4%;
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(1rem, 1.55vw, 1.5rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--gl-pencil);
+  rotate: 4deg;
+  pointer-events: none;
+}
+
+/* ---- The loupe ---- */
+
+.gl-loupe {
+  --lens: clamp(150px, 13vw, 200px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+.gl-loupe-lens {
+  position: relative;
+  width: var(--lens);
+  height: var(--lens);
+  margin: calc(var(--lens) / -2) 0 0 calc(var(--lens) / -2);
+  opacity: 0;
+  scale: 0.35;
+  transition:
+    opacity 0.2s ease,
+    scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gl-loupe[data-on] .gl-loupe-lens {
+  opacity: 1;
+  scale: 1;
+}
+.gl-loupe-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #121210;
+  box-shadow:
+    0 0 0 6px var(--color-olive),
+    0 0 0 7.5px rgba(212, 180, 131, 0.75),
+    0 26px 44px -16px rgba(8, 9, 11, 0.65);
+}
+/* Glare on the glass, and a little falloff towards its rim. */
+.gl-loupe-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.26), transparent 36%),
+    radial-gradient(circle, transparent 64%, rgba(0, 0, 0, 0.32));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.gl-loupe-win {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  background: #0b0b0a;
+}
+.gl-loupe-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.gl-loupe-tag {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 50%;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 280px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-size: 12px;
+  white-space: nowrap;
+  translate: -50% 0;
+  transition: opacity 0.2s ease;
+}
+.gl-loupe-no {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--color-brass-light);
+}
+.gl-loupe-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gl-loupe[data-empty] .gl-loupe-tag { opacity: 0; }
+/* Over bare film the lens closes down to a small dark bead until the next frame. */
+.gl-loupe[data-on][data-empty] .gl-loupe-lens { scale: 0.28; }
+@media not ((hover: hover) and (pointer: fine)) {
+  .gl-loupe { display: none; }
+}
+
+/* ---- Motion: strips slide onto the sheet, prints develop, pencil draws ---- */
+
+.gl-strip {
+  transition:
+    opacity 0.8s ease,
+    translate 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gl-img { transition: filter 1.6s ease calc(0.35s + var(--j, 0) * 0.12s); }
+.gl-ring path,
+.gl-tick path {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.65, 0, 0.35, 1) calc(1.2s + var(--j, 0) * 0.12s);
+}
+.gl-note { transition: opacity 0.6s ease calc(1.8s + var(--j, 0) * 0.12s); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .gl-strip:not([data-in]) {
+    opacity: 0;
+    translate: calc(var(--dir, 1) * 48px) 0;
+  }
+  html[data-motion="on"] .gl-strip:not([data-in]) .gl-img {
+    filter: brightness(2.4) contrast(0.45) saturate(0);
+  }
+  html[data-motion="on"] .gl-strip:not([data-in]) :is(.gl-ring, .gl-tick) path { stroke-dashoffset: 1; }
+  html[data-motion="on"] .gl-strip:not([data-in]) .gl-note { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-loupe-lens,
+  .gl-loupe-tag { transition: none; }
+}

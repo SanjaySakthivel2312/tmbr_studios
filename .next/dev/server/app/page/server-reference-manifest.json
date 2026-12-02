@@ -1,0 +1,15 @@
+{
+  "node": {
+    "60abf99a623d04a5c0f9d2657816cd106b046b1534": {
+      "workers": {
+        "app/page": {
+          "moduleId": "[project]/.next-internal/server/app/page/actions.js { ACTIONS_MODULE0 => \"[project]/src/app/actions/inquiry.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "exportedName": "sendInquiry",
+      "filename": "src/app/actions/inquiry.ts"
+    }
+  },
+  "edge": {}
+}

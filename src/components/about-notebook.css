@@ -1,0 +1,919 @@
+/* =========================================================================
+   About + Our Reach: the atelier notebook (about-us-section.tsx,
+   ui/reach-sketch.tsx)
+
+   Default: the pages laid out flat on the desk, one under another (spreads
+   side by side from 900px). Desktop with motion on: a 3D notebook on a
+   sticky stage, closed until the scroll opens it (see the component).
+   ========================================================================= */
+
+.nb {
+  --nb-desk: #e9e3d6;
+  --nb-leather: #34362c;
+  --nb-leather-deep: #26271f;
+  --nb-paper: #fbf8f0;
+  --nb-rule: rgba(92, 112, 148, 0.2);
+  --nb-margin: rgba(196, 109, 69, 0.38);
+  --nb-ink: #2b2820;
+  --nb-accent: #a4502b;
+  --nb-gutter: clamp(16px, 4vw, 40px);
+  --nb-line: 32px;
+  --nb-pad-x: clamp(22px, 6%, 46px);
+  --nb-pad-top: calc(var(--nb-line) * 1);
+  position: relative;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, #f6f2ea 0%, transparent 70%),
+    var(--nb-desk);
+  color: var(--nb-ink);
+  border-top: 1px solid rgba(133, 136, 124, 0.2);
+}
+
+.nb-stage {
+  position: relative;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(72px, 10vw, 120px) var(--nb-gutter);
+}
+
+.nb-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brass-deep);
+}
+.nb-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-terracotta);
+}
+
+/* ---- The intro beside the closed book ---- */
+
+.nb-intro {
+  max-width: 680px;
+  margin: 0 0 clamp(32px, 5vw, 52px);
+}
+.nb-intro-title {
+  margin: clamp(14px, 1.6vw, 20px) 0 0;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.3rem, 6vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
+}
+/* Each line rises out of its own mask; the padding keeps descenders. */
+.nb-intro-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.nb-intro-line > span { display: inline-block; }
+.nb-intro-hand {
+  margin-top: 0.06em;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: 0;
+  color: var(--nb-accent);
+}
+.nb-intro-copy {
+  max-width: 44ch;
+  margin: clamp(16px, 2vw, 22px) 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-umber);
+  text-wrap: pretty;
+}
+.nb-intro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 0;
+  margin: clamp(18px, 2.4vw, 26px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.nb-intro-facts li {
+  display: grid;
+  gap: 3px;
+  padding: 0 clamp(14px, 1.6vw, 22px);
+  border-left: 1px solid rgba(133, 136, 124, 0.35);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.nb-intro-facts li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.nb-intro-facts span {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brass-deep);
+}
+.nb-intro-hint { display: none; }
+
+/* ---- The book, flat (default) ---- */
+
+.nb-book {
+  display: grid;
+  gap: 22px;
+}
+.nb-leaf { display: contents; }
+.nb-face { position: relative; }
+
+/* Reading order when the pages lie flat. */
+.nb-leaf-cover .nb-front { order: 0; }
+.nb-leaf-cover .nb-back { order: 1; }
+.nb-leaf-page .nb-front { order: 2; }
+.nb-leaf-page .nb-back { order: 3; }
+.nb-base { order: 4; position: relative; }
+
+@media (min-width: 900px) {
+  .nb-book {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 0;
+  }
+  .nb-cover { grid-column: 1 / -1; }
+}
+
+.nb-band,
+.nb-tabs,
+.nb-pencil,
+.nb-ribbon,
+.nb-shade { display: none; }
+
+/* ---- Cover ---- */
+
+.nb-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 6px 18px 18px 6px;
+  background:
+    radial-gradient(120% 80% at 30% 20%, rgba(255, 255, 255, 0.07), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px),
+    linear-gradient(160deg, var(--nb-leather), var(--nb-leather-deep));
+  box-shadow:
+    inset 6px 0 10px -6px rgba(0, 0, 0, 0.6),
+    0 30px 60px -30px rgba(8, 9, 11, 0.55);
+  color: #cfc6ad;
+  text-align: center;
+}
+.nb-cover-frame {
+  position: absolute;
+  inset: 16px 18px 16px 22px;
+  border: 1px solid rgba(207, 198, 173, 0.28);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.12);
+}
+.nb-cover-body {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px;
+}
+.nb-cover-mark {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  filter: grayscale(1) sepia(0.5) brightness(1.35) contrast(0.9);
+  opacity: 0.8;
+  margin-bottom: 6px;
+}
+.nb-cover-title {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #e2d8bc;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+.nb-cover-sub {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(207, 198, 173, 0.75);
+}
+.nb-cover-meta {
+  margin: 14px 0 0;
+  font-family: var(--font-hand), cursive;
+  font-size: 22px;
+  color: rgba(226, 216, 188, 0.75);
+}
+
+/* ---- Paper ---- */
+
+.nb-paper {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  padding: var(--nb-pad-top) var(--nb-pad-x) calc(var(--nb-line) * 1.2);
+  background-color: var(--nb-paper);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 2px rgba(8, 9, 11, 0.06),
+    0 24px 50px -30px rgba(8, 9, 11, 0.4);
+}
+/* Faint blue rules, set so the handwriting sits on them. */
+.nb-ruled {
+  background-image: linear-gradient(var(--nb-rule) 1px, transparent 1px);
+  background-size: 100% var(--nb-line);
+  background-position: 0 calc(var(--nb-pad-top) + var(--nb-line) * 0.8);
+}
+/* The left pages carry a margin line. */
+.nb-ruled.nb-paper-left {
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--nb-pad-x) - 12px), var(--nb-margin) calc(var(--nb-pad-x) - 12px), var(--nb-margin) calc(var(--nb-pad-x) - 11px), transparent calc(var(--nb-pad-x) - 11px)),
+    linear-gradient(var(--nb-rule) 1px, transparent 1px);
+  background-size: 100% 100%, 100% var(--nb-line);
+  background-position: 0 0, 0 calc(var(--nb-pad-top) + var(--nb-line) * 0.8);
+}
+/* The map sits on dot-grid paper. */
+.nb-grid {
+  background-image: radial-gradient(circle, rgba(92, 112, 148, 0.24) 1px, transparent 1.4px);
+  background-size: calc(var(--nb-line) * 0.6) calc(var(--nb-line) * 0.6);
+}
+
+/* The spine's shadow on each page's inner edge (side by side from 900px). */
+@media (min-width: 900px) {
+  .nb-paper-left {
+    border-radius: 6px 0 0 6px;
+    box-shadow:
+      inset -26px 0 30px -26px rgba(60, 45, 25, 0.35),
+      0 24px 50px -30px rgba(8, 9, 11, 0.4);
+  }
+  .nb-paper-right {
+    border-radius: 0 6px 6px 0;
+    box-shadow:
+      inset 26px 0 30px -26px rgba(60, 45, 25, 0.35),
+      0 24px 50px -30px rgba(8, 9, 11, 0.4);
+  }
+}
+
+/* ---- Handwriting ---- */
+
+.nb-hand {
+  margin: 0;
+  font-family: var(--font-hand), "Segoe Print", "Bradley Hand", cursive;
+  font-size: calc(var(--nb-line) * 0.76);
+  font-weight: 500;
+  line-height: var(--nb-line);
+  color: var(--nb-ink);
+}
+p.nb-hand + p.nb-hand { margin-top: var(--nb-line); }
+/* A word is written left to right as --wp goes 0 -> 1 (scrubbed by GSAP).
+   The clip reaches past the word's box so Caveat's tails aren't cut. */
+.nb-w {
+  display: inline-block;
+  clip-path: inset(-0.45em calc((1 - var(--wp, 1)) * 100% - var(--wp, 1) * 0.45em) -0.6em calc(var(--wp, 1) * -0.4em));
+}
+
+.nb-h {
+  font-size: calc(var(--nb-line) * 1.3);
+  font-weight: 700;
+  line-height: calc(var(--nb-line) * 1);
+  padding-top: calc(var(--nb-line) * 0.12);
+  letter-spacing: -0.005em;
+}
+.nb-h-sm { font-size: calc(var(--nb-line) * 1); margin-top: calc(var(--nb-line) * 0.5); }
+
+.nb-underline {
+  display: block;
+  width: min(78%, 330px);
+  height: calc(var(--nb-line) * 0.42);
+  margin: calc(var(--nb-line) * 0.05) 0 calc(var(--nb-line) * 0.53);
+  overflow: visible;
+}
+.nb-underline path {
+  fill: none;
+  stroke: var(--nb-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.nb-accent {
+  color: var(--nb-accent);
+  font-weight: 600;
+}
+p.nb-accent + p.nb-hand { margin-top: 0; }
+
+.nb-sign {
+  margin-top: var(--nb-line);
+  padding-left: 18%;
+  color: var(--nb-accent);
+  font-weight: 600;
+}
+
+.nb-stamp {
+  position: absolute;
+  right: 7%;
+  bottom: 8%;
+  width: calc(var(--nb-line) * 3.4);
+  height: calc(var(--nb-line) * 3.4);
+  color: rgba(164, 80, 43, 0.78);
+  rotate: -12deg;
+  mix-blend-mode: multiply;
+}
+.nb-stamp text { fill: currentColor; font-family: var(--font-mono, ui-monospace, monospace); }
+.nb-stamp-ring { font-size: 9.5px; letter-spacing: 2.4px; font-weight: 700; }
+.nb-stamp-est { font-size: 11px; letter-spacing: 3px; font-weight: 700; }
+.nb-stamp-year { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+
+/* ---- About (2): taped photos and what we make ---- */
+
+.nb-snaps {
+  display: flex;
+  justify-content: center;
+  gap: 6%;
+  padding: calc(var(--nb-line) * 0.3) 2% calc(var(--nb-line) * 0.4);
+}
+.nb-snap {
+  position: relative;
+  width: 44%;
+  margin: 0;
+  padding: 6px 6px 0;
+  background: #fff;
+  rotate: var(--tilt, 0deg);
+  box-shadow:
+    0 1px 2px rgba(8, 9, 11, 0.12),
+    0 14px 28px -14px rgba(8, 9, 11, 0.45);
+}
+.nb-snap-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--color-linen);
+}
+.nb-snap-caption {
+  font-family: var(--font-hand), cursive;
+  font-size: calc(var(--nb-line) * 0.56);
+  line-height: 1.15;
+  padding: 6px 2px 8px;
+  text-align: center;
+  color: var(--nb-ink);
+}
+.nb-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 1;
+  width: 46%;
+  height: 20px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgba(214, 190, 150, 0.62);
+  box-shadow: 0 1px 2px rgba(8, 9, 11, 0.12);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 48%);
+}
+
+.nb-list,
+.nb-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nb-list li::before {
+  content: "~ ";
+  font-family: var(--font-hand), cursive;
+  font-size: calc(var(--nb-line) * 0.76);
+  color: var(--nb-accent);
+}
+.nb-link {
+  display: inline-block;
+  margin-top: calc(var(--nb-line) * 0.5);
+  color: var(--nb-accent);
+  text-decoration: none;
+  outline: none;
+}
+.nb-link .nb-hand { color: inherit; font-weight: 700; }
+.nb-link:hover .nb-hand,
+.nb-link:focus-visible .nb-hand {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+/* ---- Our Reach (1) ---- */
+
+.nb-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: calc(var(--nb-line) * 0.5);
+}
+.nb-checks li {
+  font-family: var(--font-hand), cursive;
+  font-size: calc(var(--nb-line) * 0.76);
+  line-height: var(--nb-line);
+  white-space: nowrap;
+}
+.nb-tick {
+  color: var(--nb-accent);
+  font-weight: 700;
+}
+.nb-tally {
+  margin-top: calc(var(--nb-line) * 0.5);
+  color: var(--color-brass-deep);
+}
+
+/* ---- Our Reach (2): the map ---- */
+
+.nb-map-title {
+  color: var(--color-brass-deep);
+}
+
+.rs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rs-map {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+}
+.rs-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rs-coast {
+  fill: none;
+  stroke: #3f3a2f;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.rs-land { color: rgba(133, 136, 124, 0.24); }
+.rs-sea {
+  font-family: var(--font-hand), cursive;
+  font-size: 22px;
+  letter-spacing: 3px;
+  fill: rgba(80, 100, 135, 0.55);
+}
+.rs-route {
+  fill: none;
+  stroke: rgba(164, 80, 43, 0.5);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 5 5;
+  transition: stroke 0.3s ease;
+}
+.rs-route.is-active { stroke: var(--nb-accent); stroke-width: 2; }
+.rs-route-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-dasharray: 1;
+}
+.rs-arrow {
+  fill: none;
+  stroke: var(--nb-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rs-city {
+  font-family: var(--font-hand), cursive;
+  font-size: 26px;
+  font-weight: 600;
+  fill: var(--nb-ink);
+  transition: fill 0.3s ease;
+}
+.rs-city.is-active { fill: var(--nb-accent); font-weight: 700; }
+.rs-city-note {
+  font-family: var(--font-hand), cursive;
+  font-size: 14px;
+  fill: var(--nb-accent);
+}
+
+.rs-pin {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  padding: 0;
+  border: 2px solid var(--nb-paper);
+  border-radius: 999px;
+  background: var(--nb-ink);
+  box-shadow: 0 0 0 1px rgba(43, 40, 32, 0.25);
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.rs-pin::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+.rs-pin.is-hub {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  background: var(--nb-accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+.rs-pin.is-active {
+  background: var(--nb-accent);
+  box-shadow: 0 0 0 4px rgba(164, 80, 43, 0.22);
+}
+.rs-pin:focus-visible { outline: 2px solid var(--nb-accent); outline-offset: 3px; }
+.rs-pin-north {
+  width: 26px;
+  height: 18px;
+  margin: -12px 0 0 -13px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.rs-pin-north.is-active { background: transparent; box-shadow: none; }
+
+/* Pinned over the faded north-east corner, clear of the southern labels. */
+.rs-polaroid-slot {
+  position: absolute;
+  top: 1%;
+  right: 0;
+  z-index: 3;
+  width: 32%;
+  pointer-events: none;
+}
+.rs-polaroid {
+  position: relative;
+  margin: 0;
+  padding: 5px 5px 0;
+  background: #fff;
+  rotate: 4deg;
+  box-shadow:
+    0 1px 2px rgba(8, 9, 11, 0.12),
+    0 16px 30px -14px rgba(8, 9, 11, 0.5);
+  animation: rs-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes rs-drop {
+  from { opacity: 0; translate: 0 -10px; rotate: 9deg; }
+}
+.rs-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  z-index: 1;
+  width: 44%;
+  height: 18px;
+  translate: -50% 0;
+  rotate: 4deg;
+  background: rgba(214, 190, 150, 0.62);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 48%);
+}
+.rs-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--color-linen);
+}
+.rs-polaroid figcaption {
+  padding: 5px 3px 7px;
+  font-family: var(--font-hand), cursive;
+  line-height: 1.1;
+  color: var(--nb-ink);
+}
+.rs-polaroid-name {
+  display: block;
+  font-size: clamp(13px, calc(var(--nb-line) * 0.5), 18px);
+  font-weight: 700;
+}
+.rs-polaroid-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: clamp(11px, calc(var(--nb-line) * 0.42), 15px);
+  color: var(--color-umber);
+}
+
+.rs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: calc(var(--nb-line) * 0.56);
+  color: var(--color-umber);
+}
+
+/* ---- Before the ink: hidden until written (motion on only) ---- */
+
+html[data-motion="on"] .nb [data-ink="w"] { --wp: 0; }
+html[data-motion="on"] .nb [data-intro],
+html[data-motion="on"] .nb [data-intro-line] { visibility: hidden; }
+html[data-motion="on"] .nb [data-ink="drop"],
+html[data-motion="on"] .nb [data-ink="stamp"],
+html[data-motion="on"] .nb .rs-land,
+html[data-motion="on"] .nb .rs-sea,
+html[data-motion="on"] .nb .rs-arrow,
+html[data-motion="on"] .nb .rs-pin,
+html[data-motion="on"] .nb .rs-label,
+html[data-motion="on"] .nb .rs-legend,
+html[data-motion="on"] .nb .rs-polaroid-slot { opacity: 0; }
+html[data-motion="on"] .nb [data-ink="line"],
+html[data-motion="on"] .nb .rs-coast,
+html[data-motion="on"] .nb .rs-route-reveal { stroke-dashoffset: 1; }
+
+/* ---- The notebook on the desk (desktop, motion on) ---- */
+
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .nb {
+    height: 440svh;
+  }
+  html[data-motion="on"] .nb-stage {
+    /* Tall as the screen allows, leaving room either side for the intro's
+       margin and the pencil. */
+    --nb-h: min(calc(100svh - 170px), calc((100vw - 280px) / 1.5), 720px);
+    --nb-w: calc(var(--nb-h) * 1.5);
+    --nb-board: calc(var(--nb-h) * 0.017);
+    --nb-line: calc(var(--nb-h) / 19.5);
+    --nb-pad-x: calc(var(--nb-w) * 0.045);
+    --nb-pad-top: calc(var(--nb-line) * 1.1);
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: 100svh;
+    max-width: none;
+    padding: 72px 0 24px;
+    overflow: clip;
+    perspective: 2600px;
+    perspective-origin: 50% 45%;
+  }
+  /* The intro fills the left of the desk, where the cover will open to. */
+  /* Centred on the book by flex, not translate: GSAP moves this element,
+     and it would fold a CSS translate into its own transform. */
+  html[data-motion="on"] .nb-intro {
+    position: absolute;
+    top: 92px;
+    bottom: 24px;
+    left: calc(50% - var(--nb-w) / 2);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: calc(var(--nb-w) / 2 - var(--nb-h) * 0.12);
+    max-width: none;
+    margin: 0;
+  }
+  html[data-motion="on"] .nb-intro-title { font-size: calc(var(--nb-h) * 0.078); }
+  html[data-motion="on"] .nb-intro-hand { font-size: 1.16em; }
+  html[data-motion="on"] .nb-intro-copy { font-size: clamp(14px, calc(var(--nb-h) * 0.024), 17px); }
+  html[data-motion="on"] .nb-intro-hint {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    margin: calc(var(--nb-h) * 0.04) 0 0;
+    font-family: var(--font-hand), cursive;
+    font-size: clamp(20px, calc(var(--nb-h) * 0.036), 26px);
+    color: var(--color-umber);
+  }
+  html[data-motion="on"] .nb-intro-hint svg {
+    width: calc(var(--nb-h) * 0.13);
+    margin-bottom: 0.35em;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: nb-point 1.8s ease-in-out infinite;
+  }
+
+  html[data-motion="on"] .nb-book {
+    position: relative;
+    display: block;
+    width: var(--nb-w);
+    height: var(--nb-h);
+    margin-top: 20px;
+    transform-style: preserve-3d;
+  }
+
+  /* The back board and the page block under both leaves (right half). */
+  html[data-motion="on"] .nb-base {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    padding: var(--nb-board) var(--nb-board) var(--nb-board) 0;
+    border-radius: 0 16px 16px 0;
+    background: linear-gradient(160deg, var(--nb-leather), var(--nb-leather-deep));
+    box-shadow: 0 40px 70px -34px rgba(8, 9, 11, 0.6), 0 8px 18px -10px rgba(8, 9, 11, 0.35);
+  }
+
+  /* A leaf turns on the spine (its left edge). Its translateZ keeps the
+     stack in order both before and after it turns. */
+  html[data-motion="on"] .nb-leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: block;
+    width: 50%;
+    height: 100%;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--turn, 0deg)) translateZ(var(--lz, 0px));
+  }
+  html[data-motion="on"] .nb-leaf-cover { --lz: 2px; }
+  html[data-motion="on"] .nb-leaf-page {
+    --lz: 1px;
+    top: var(--nb-board);
+    width: calc(50% - var(--nb-board));
+    height: calc(100% - 2 * var(--nb-board));
+  }
+  html[data-motion="on"] .nb-face {
+    position: absolute;
+    inset: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  html[data-motion="on"] .nb-back { transform: rotateY(180deg); }
+
+  html[data-motion="on"] .nb-cover {
+    min-height: 0;
+    border-radius: 4px 16px 16px 4px;
+  }
+  html[data-motion="on"] .nb-cover-frame { inset: 6% 6% 6% 8%; }
+  html[data-motion="on"] .nb-cover-mark { width: calc(var(--nb-h) * 0.12); height: calc(var(--nb-h) * 0.12); }
+  html[data-motion="on"] .nb-cover-title { font-size: calc(var(--nb-h) * 0.06); }
+  html[data-motion="on"] .nb-cover-meta { font-size: calc(var(--nb-h) * 0.04); }
+
+  /* The inside of the cover: board round the first page (outer edge left). */
+  html[data-motion="on"] .nb-inside {
+    padding: var(--nb-board) 0 var(--nb-board) var(--nb-board);
+    border-radius: 16px 4px 4px 16px;
+    background: linear-gradient(200deg, var(--nb-leather), var(--nb-leather-deep));
+    box-shadow: 0 40px 70px -34px rgba(8, 9, 11, 0.6);
+  }
+
+  html[data-motion="on"] .nb-paper {
+    height: 100%;
+    min-height: 0;
+  }
+  html[data-motion="on"] .nb-paper-left {
+    border-radius: 6px 0 0 6px;
+    box-shadow:
+      inset -30px 0 34px -28px rgba(60, 45, 25, 0.38),
+      -1px 0 0 #e7e0d0,
+      -2px 0 0 var(--nb-paper),
+      -3px 0 0 #e7e0d0;
+  }
+  html[data-motion="on"] .nb-paper-right {
+    border-radius: 0 6px 6px 0;
+    box-shadow:
+      inset 30px 0 34px -28px rgba(60, 45, 25, 0.38),
+      1px 0 0 #e7e0d0,
+      2px 0 0 var(--nb-paper),
+      3px 0 0 #e7e0d0;
+  }
+
+  /* Light falling across a page as it turns. */
+  html[data-motion="on"] .nb-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: block;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(20, 16, 10, 0.55), rgba(20, 16, 10, 0.15));
+    opacity: 0;
+    pointer-events: none;
+  }
+  html[data-motion="on"] .nb-paper-left .nb-shade {
+    background: linear-gradient(270deg, rgba(20, 16, 10, 0.55), rgba(20, 16, 10, 0.15));
+  }
+
+  /* The elastic band round the closed cover. */
+  html[data-motion="on"] .nb-band {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    right: 8%;
+    display: block;
+    width: calc(var(--nb-h) * 0.022);
+    border-radius: 3px;
+    background: linear-gradient(90deg, #141510, #2c2d25 45%, #141510);
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.45);
+  }
+
+  /* The ribbon marker hanging out of the page block. */
+  html[data-motion="on"] .nb-ribbon {
+    position: absolute;
+    left: 32%;
+    bottom: calc(var(--nb-h) * -0.07);
+    display: block;
+    width: calc(var(--nb-h) * 0.024);
+    height: calc(var(--nb-h) * 0.1);
+    background: linear-gradient(90deg, #9c4a29, #c46d45 50%, #9c4a29);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    transform: translateZ(-1px);
+  }
+
+  /* Index tabs standing out of the page block. */
+  html[data-motion="on"] .nb-tabs {
+    position: absolute;
+    top: 10%;
+    left: 100%;
+    display: grid;
+    gap: calc(var(--nb-h) * 0.018);
+    width: calc(var(--nb-h) * 0.044);
+  }
+  html[data-motion="on"] .nb-tabs > span {
+    display: grid;
+    place-items: center;
+    height: calc(var(--nb-h) * 0.13);
+    border-radius: 0 7px 7px 0;
+    background: #dba284;
+    box-shadow: inset 3px 0 4px -2px rgba(8, 9, 11, 0.35);
+    writing-mode: vertical-rl;
+    font-family: var(--font-hand), cursive;
+    font-size: calc(var(--nb-h) * 0.03);
+    font-weight: 600;
+    color: var(--nb-ink);
+  }
+  html[data-motion="on"] .nb-tabs > span + span { background: #c3c4ae; }
+
+  /* A pencil left on the desk beside the book (GSAP owns its transform). */
+  html[data-motion="on"] .nb-pencil {
+    position: absolute;
+    top: calc(50% + 40px);
+    left: calc(50% + var(--nb-w) / 2 + var(--nb-h) * 0.044 + 52px - var(--nb-h) * 0.23);
+    display: block;
+    width: calc(var(--nb-h) * 0.46);
+    height: calc(var(--nb-h) * 0.024);
+    transform: rotate(78deg);
+    border-radius: 2px 6px 6px 2px;
+    background:
+      linear-gradient(90deg, transparent 0 84%, #b5a27a 84% 92%, #d98b7b 92%),
+      linear-gradient(180deg, #d27a4f 0 33%, #bf6a41 33% 66%, #a9592f 66%);
+    box-shadow: 0 10px 14px -8px rgba(8, 9, 11, 0.5);
+  }
+  html[data-motion="on"] .nb-pencil::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 0;
+    width: calc(var(--nb-h) * 0.05);
+    height: 100%;
+    background: linear-gradient(90deg, #2b2820 0 22%, #e8cfa6 22%);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  /* The map page: the title, then the map filling what's left. */
+  html[data-motion="on"] .nb-base .nb-paper {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--nb-line) * 0.2);
+  }
+  html[data-motion="on"] .nb-base .rs {
+    flex: 1;
+    min-height: 0;
+  }
+  html[data-motion="on"] .nb-base .rs-map {
+    flex: 1;
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+  }
+}
+
+@keyframes nb-point {
+  50% { translate: 5px -2px; }
+}
+
+/* ---- Phones ---- */
+
+@media (max-width: 599px) {
+  .nb { --nb-line: 30px; }
+  .nb-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nb-stamp { width: 86px; height: 86px; right: 5%; bottom: 3%; }
+  .rs-polaroid-slot { width: 42%; }
+}

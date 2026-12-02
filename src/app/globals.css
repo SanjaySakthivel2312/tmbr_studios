@@ -1,0 +1,948 @@
+@import "tailwindcss";
+/* These sections keep their stylesheets beside their components. */
+@import "../components/about-notebook.css";
+@import "../components/founder-section.css";
+@import "../components/case-study.css";
+@import "../components/ui/faq-drawer.css";
+@import "../components/services-section.css";
+@import "../components/gallery-section.css";
+@import "../components/footer.css";
+@import "../components/ui/custom-cursor.css";
+@import "../components/whatsapp-widget.css";
+@import "../components/ui/atelier-map.css";
+@import "../components/legal-page.css";
+@import "../components/status-page.css";
+@import "../components/portfolio-section.css";
+@import "../components/testimonials-section.css";
+
+/* =========================================================================
+   Brand color tokens
+   Registers the palette names the components use (bg-smoke, text-brass-light,
+   border-linen/20, ...) as Tailwind colors. Without these the utilities
+   compile to nothing. Values come from the architectural palette in :root
+   below and src/lib/palette.ts.
+   ========================================================================= */
+@theme {
+  /* Light surfaces */
+  --color-ivory: #F3F0E8;        /* soft ivory: page canvas */
+  --color-cream: #FAF8F5;        /* raised cards on ivory */
+  --color-linen: #D7CFC0;        /* linen beige: secondary surfaces, light text on dark */
+  --color-sand: #BDB9A7;         /* almond milk: warm panels, muted text on dark */
+
+  /* Darks */
+  --color-ink: #08090B;          /* raven: primary text */
+  --color-smoke: #08090B;        /* raven: dark immersion sections */
+  --color-smoke-soft: #1A1B1E;   /* lifted panel on smoke */
+  --color-olive: #2A2B23;        /* deep olive: Services section */
+  --color-umber: #434341;        /* vulcan: secondary text on light */
+  --color-teak: #434341;         /* vulcan: primary buttons */
+  --color-teak-dark: #2A2B23;    /* button hover */
+
+  /* Accents */
+  --color-brass: #9C7D4C;        /* brushed architectural brass: borders, tags, accents */
+  --color-brass-light: #D4B483;  /* warm brass text on dark surfaces */
+  --color-brass-deep: #6E5632;   /* deep brass text on light surfaces (legible at small sizes) */
+  --color-terracotta: #C46D45;   /* burnished teak-terracotta highlight */
+}
+
+/* -------------------------------------------------------------------------
+   Section surfaces, top to bottom. Light and dark alternate so each section
+   reads as its own room; each surface is chosen for what the section does.
+
+     Hero          ivory       warm welcome
+     About         desk linen  the table the atelier notebook lies on
+     Services      olive       deep, earthy - the practice itself
+     Gallery       ivory       neutral ground that lets teak photos glow
+     Our Work      cream       table under the deck of coloured panels
+     Testimonials  cream       the same table, the client notes dealt onto it
+     Process       ivory       the desk under the paper drafting sheet
+     FAQ           linen       the desk the card-index drawer stands on
+     CTA           olive card  on ivory, lit with terracotta
+     Contact       ink         night sky behind the globe
+     Footer        ink         continues the contact night
+
+   On light surfaces: headings ink, body umber, labels brass-deep, accent
+   terracotta. On dark: headings ivory, body linen, labels brass-light,
+   accent brass-light or terracotta. Terracotta carries body-size text only
+   as a background under ink (ivory on terracotta is below 4.5:1).
+   ------------------------------------------------------------------------- */
+
+/* shadcn-style semantic tokens, mapped from the :root variables below */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+}
+
+/* Hide scrollbars on horizontal rails while keeping them scrollable */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Minimal enter animation (animate-in fade-in zoom-in-95), the subset of
+   tw-animate-css the components use, without adding the dependency. */
+@keyframes tw-enter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+    scale: var(--tw-enter-scale, 1);
+  }
+}
+@utility animate-in {
+  animation: tw-enter var(--tw-duration, 150ms) var(--tw-ease, ease-out) both;
+}
+@utility fade-in {
+  --tw-enter-opacity: 0;
+}
+@utility zoom-in-* {
+  --tw-enter-scale: calc(--value(integer) * 1%);
+}
+
+@layer base {
+  :root {
+    /* User Specified Architectural Palette */
+    --vulcan: #434341;       /* Charcoal Grey - primary text, dark sections, fine borders */
+    --turtle-bay: #85887C;   /* Muted Sage / Olive - secondary accents, borders, tags */
+    --almond-milk: #BDB9A7;  /* Warm Beige - cards, content highlights, warm borders */
+    --raven: #08090B;        /* Deep Black - contrast headings, dark immersion sections */
+    --soft-ivory: #F3F0E8;   /* Main website background / warm architectural canvas */
+    --linen-beige: #D7CFC0;  /* Secondary surfaces / warm structural panels */
+
+    --background: var(--soft-ivory);
+    --foreground: var(--raven);
+    --muted: var(--linen-beige);
+    --muted-foreground: var(--vulcan);
+    --accent: var(--turtle-bay);
+    --accent-foreground: var(--soft-ivory);
+    --border: rgba(133, 136, 124, 0.25);
+    --shadow: 67 67 65;
+    --shadow-strength: 1.2;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--soft-ivory);
+    color: var(--raven);
+    scroll-behavior: auto !important;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background-color: var(--soft-ivory);
+    color: var(--raven);
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Custom text selection using brand palette */
+  ::selection {
+    background-color: #85887C;
+    color: #F3F0E8;
+  }
+}
+
+/* Lenis smooth scrolling styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Custom subtle architectural scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #08090B;
+}
+::-webkit-scrollbar-thumb {
+  background: #434341;
+  border-radius: 9999px;
+  border: 1px solid #85887C;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #85887C;
+}
+
+/* Glassmorphism helpers tuned to warm architectural palette */
+.glass-panel-dark {
+  background: rgba(8, 9, 11, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(189, 185, 167, 0.2);
+}
+
+.glass-panel-light {
+  background: rgba(243, 240, 232, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(133, 136, 124, 0.25);
+}
+
+.glass-panel-subtle {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(189, 185, 167, 0.15);
+}
+
+/* Radial mask utilities */
+.mask-radial-to-90\% {
+  mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+  -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+}
+
+.mask-radial-at-center {
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+
+/* Pinned section helpers */
+.pinned-section {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+
+/* =========================================================================
+   Interactive Components CSS: Feature Tabs & FAQ Accordion (Brand Themed)
+   ========================================================================= */
+
+/* --- Feature Tabs (Timberfry Palette) --- */
+.vs-feature-tabs {
+  --vs-feature-tabs-accent: #85887C;
+  --vs-feature-tabs-accent-ink: #08090B;
+  --vs-feature-tabs-ink: #08090B;
+  --vs-feature-tabs-muted: #595B52;
+  --vs-feature-tabs-line: rgba(67, 67, 65, 0.15);
+  --vs-feature-tabs-media: #FFFFFF;
+  --vs-feature-tabs-radius: 22px;
+  --vs-feature-tabs-font: inherit;
+
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  width: 100%;
+  font-family: var(--vs-feature-tabs-font);
+  color: var(--vs-feature-tabs-ink);
+}
+.vs-feature-tabs, .vs-feature-tabs * { box-sizing: border-box; }
+.vs-feature-tabs-list { display: grid; }
+.vs-feature-tabs-tab {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 0fr auto;
+  text-align: left;
+  width: 100%;
+  padding: 1.3rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  border-top: 1px solid var(--vs-feature-tabs-line);
+  -webkit-tap-highlight-color: transparent;
+  transition: grid-template-rows 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vs-feature-tabs-tab:last-child { border-bottom: 1px solid var(--vs-feature-tabs-line); }
+.vs-feature-tabs-tab[aria-selected="true"] { grid-template-rows: auto 1fr auto; }
+.vs-feature-tabs-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: var(--vs-feature-tabs-muted);
+  transition: color 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+.vs-feature-tabs-title small {
+  font: 500 0.75rem/1 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: #85887C;
+  opacity: 0.8;
+}
+.vs-feature-tabs-tab:hover .vs-feature-tabs-title { color: var(--vs-feature-tabs-ink); }
+.vs-feature-tabs-tab[aria-selected="true"] .vs-feature-tabs-title {
+  color: var(--vs-feature-tabs-ink);
+  font-weight: 600;
+}
+.vs-feature-tabs-tab[aria-selected="true"] .vs-feature-tabs-title small {
+  color: #08090B;
+  font-weight: 700;
+  opacity: 1;
+}
+.vs-feature-tabs-tab:focus-visible { box-shadow: inset 3px 0 0 var(--vs-feature-tabs-accent); }
+
+.vs-feature-tabs-desc { overflow: hidden; min-height: 0; }
+.vs-feature-tabs-desc > span {
+  display: block;
+  padding: 0.65rem 0 0 2.1rem;
+  max-width: 42ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #434341;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vs-feature-tabs-tab[aria-selected="true"] .vs-feature-tabs-desc > span {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+
+.vs-feature-tabs-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vs-feature-tabs-bar i {
+  display: block;
+  height: 100%;
+  background: var(--vs-feature-tabs-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: opacity 0.3s;
+}
+.vs-feature-tabs.is-held .vs-feature-tabs-bar i { opacity: 0.35; }
+
+/* Media stage */
+.vs-feature-tabs-stage {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 11.5;
+  border-radius: var(--vs-feature-tabs-radius);
+  overflow: hidden;
+  touch-action: pan-y;
+  background: var(--vs-feature-tabs-media);
+  isolation: isolate;
+  border: 1px solid var(--vs-feature-tabs-line);
+  box-shadow: 0 1px 3px rgba(8, 9, 11, 0.04), 0 20px 45px -20px rgba(8, 9, 11, 0.1);
+}
+.vs-feature-tabs-panel {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.vs-feature-tabs-panel.is-on { visibility: visible; }
+
+.vs-feature-tabs-m {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  font-size: 0.8125rem;
+  background: var(--vs-feature-tabs-media);
+}
+.vs-feature-tabs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 0.75em;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85em;
+  background: rgba(133, 136, 124, 0.15);
+  color: #08090B;
+}
+
+.vs-feature-tabs-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: #85887C;
+  animation: vs-feature-tabs-blink 1s steps(1) infinite;
+}
+@keyframes vs-feature-tabs-blink { 50% { opacity: 0; } }
+
+@media (max-width: 768px) {
+  .vs-feature-tabs { grid-template-columns: 1fr; gap: 1.5rem; }
+  .vs-feature-tabs-list { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
+  .vs-feature-tabs-tab { padding: 0.75rem 0.5rem; border: 0 !important; }
+  .vs-feature-tabs-title { font-size: 0.875rem; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .vs-feature-tabs-stage { aspect-ratio: 4 / 3.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-feature-tabs-tab, .vs-feature-tabs-desc > span { transition: none; }
+  .vs-feature-tabs-caret { animation: none; }
+}
+
+
+/* --- FAQ Accordion (Timberfry Palette) --- */
+.vs-faq-accordion {
+  --vs-faq-accordion-ink: #08090B;
+  --vs-faq-accordion-accent: #85887C;
+  --vs-faq-accordion-line: rgba(67, 67, 65, 0.12);
+  --vs-faq-accordion-card: #FFFFFF;
+  --vs-faq-accordion-q-size: 1.25rem;
+  --vs-faq-accordion-pad: 1.5rem;
+  --vs-faq-accordion-inset: 1.25rem;
+  color: var(--vs-faq-accordion-ink);
+  font-family: inherit;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vs-faq-accordion-item {
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--vs-faq-accordion-inset);
+}
+
+/* Hairline under each row */
+.vs-faq-accordion-item::after {
+  content: "";
+  position: absolute;
+  left: var(--vs-faq-accordion-inset);
+  right: var(--vs-faq-accordion-inset);
+  bottom: 0;
+  height: 1px;
+  background: var(--vs-faq-accordion-line);
+  transition: opacity 0.4s cubic-bezier(0.2, 0, 0, 1);
+}
+.vs-faq-accordion-item:last-child::after { opacity: 0; }
+.vs-faq-accordion-item.is-open::after,
+.vs-faq-accordion-item:has(+ .is-open)::after { opacity: 0; }
+
+/* Open item card elevation */
+.vs-faq-accordion-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 20px;
+  pointer-events: none;
+  background: var(--vs-faq-accordion-card);
+  box-shadow: 0 0 0 1px rgba(67, 67, 65, 0.08), 0 12px 32px -12px rgba(8, 9, 11, 0.08);
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 0.4s cubic-bezier(0.2, 0, 0, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vs-faq-accordion-item.is-open::before {
+  opacity: 1;
+  transform: none;
+}
+.vs-faq-accordion-item h3 { margin: 0; font: inherit; }
+
+.vs-faq-accordion-q {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 32px 1fr 34px;
+  gap: 16px;
+  align-items: center;
+  padding: var(--vs-faq-accordion-pad) 0;
+  font: 500 var(--vs-faq-accordion-q-size)/1.35 inherit;
+  letter-spacing: -0.015em;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  position: relative;
+}
+
+.vs-faq-accordion-q::before {
+  content: "";
+  position: absolute;
+  inset: 4px calc(var(--vs-faq-accordion-inset) * -0.75);
+  border-radius: 14px;
+  background: rgba(133, 136, 124, 0.08);
+  opacity: 0;
+  transition: opacity 0.25s cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+.vs-faq-accordion-item:not(.is-open) .vs-faq-accordion-q:hover::before { opacity: 1; }
+.vs-faq-accordion-q:focus-visible::before {
+  opacity: 1;
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--vs-faq-accordion-accent);
+}
+
+.vs-faq-accordion-n {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  color: #85887C;
+  opacity: 0.75;
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1), color 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.vs-faq-accordion-text {
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vs-faq-accordion.has-open .vs-faq-accordion-item:not(.is-open) .vs-faq-accordion-text { opacity: 0.65; }
+.vs-faq-accordion.has-open .vs-faq-accordion-item:not(.is-open) .vs-faq-accordion-q:hover .vs-faq-accordion-text { opacity: 1; }
+.vs-faq-accordion-item:not(.is-open) .vs-faq-accordion-q:hover .vs-faq-accordion-text { transform: translate3d(4px, 0, 0); }
+.vs-faq-accordion-item.is-open .vs-faq-accordion-n { opacity: 1; color: #08090B; font-weight: 700; }
+.vs-faq-accordion-item.is-open .vs-faq-accordion-text { font-weight: 600; color: #08090B; }
+
+/* The icon: two bars in a ring */
+.vs-faq-accordion-icon {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  justify-self: end;
+  box-shadow: inset 0 0 0 1px rgba(67, 67, 65, 0.25);
+  transition: background-color 0.35s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.35s cubic-bezier(0.2, 0, 0, 1), color 0.35s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vs-faq-accordion-icon::before,
+.vs-faq-accordion-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -6px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vs-faq-accordion-icon::after { transform: rotate(90deg); }
+.vs-faq-accordion-q:hover .vs-faq-accordion-icon { box-shadow: inset 0 0 0 1.5px #85887C; }
+.vs-faq-accordion-q:active .vs-faq-accordion-icon { transform: scale(0.88); }
+
+.vs-faq-accordion-item.is-open .vs-faq-accordion-icon {
+  background: #08090B;
+  box-shadow: 0 4px 12px -3px rgba(8, 9, 11, 0.3);
+  transform: rotate(180deg);
+  color: #FFFFFF;
+}
+.vs-faq-accordion-item.is-open .vs-faq-accordion-q:active .vs-faq-accordion-icon { transform: rotate(180deg) scale(0.88); }
+.vs-faq-accordion-item.is-open .vs-faq-accordion-icon::after { transform: rotate(0deg); }
+
+/* The answer region */
+.vs-faq-accordion-a {
+  overflow: hidden;
+  height: 0;
+  contain: layout paint;
+}
+.vs-faq-accordion-a[hidden] { display: block; }
+.vs-faq-accordion-inner {
+  padding: 0 48px calc(var(--vs-faq-accordion-pad) + 4px) 48px;
+  will-change: transform, opacity;
+}
+.vs-faq-accordion-inner p {
+  margin: 0 0 14px;
+  max-width: 62ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #434341;
+}
+.vs-faq-accordion-inner p:last-child { margin-bottom: 0; }
+.vs-faq-accordion-inner strong { color: #08090B; font-weight: 600; }
+.vs-faq-accordion-inner a {
+  color: #85887C;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vs-faq-accordion-inner ul {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: #434341;
+}
+.vs-faq-accordion-inner li { display: flex; gap: 10px; align-items: baseline; }
+.vs-faq-accordion-inner li::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin-top: 0.5em;
+  background: #85887C;
+}
+
+@media (max-width: 640px) {
+  .vs-faq-accordion {
+    --vs-faq-accordion-q-size: 1.05rem;
+    --vs-faq-accordion-pad: 1.2rem;
+    --vs-faq-accordion-inset: 0.75rem;
+  }
+  .vs-faq-accordion-item::before { border-radius: 16px; }
+  .vs-faq-accordion-q { grid-template-columns: 24px 1fr 30px; gap: 12px; }
+  .vs-faq-accordion-inner { padding: 0 8px calc(var(--vs-faq-accordion-pad) + 2px) 36px; }
+  .vs-faq-accordion-inner p { font-size: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-faq-accordion *, .vs-faq-accordion *::before, .vs-faq-accordion *::after { transition: none !important; }
+}
+
+/* --- Headline Spring Blur Reveal (Timberfry Palette) --- */
+.vs-blur-reveal {
+  --vs-blur-reveal-rise: .42em;
+  --vs-blur-reveal-blur: 12px;
+  --vs-blur-reveal-scale: .96;
+  --vs-blur-reveal-stagger: 90ms;
+  --vs-blur-reveal-letter-stagger: 26ms;
+  --vs-blur-reveal-tension: 88;
+  --vs-blur-reveal-friction: 30;
+  --vs-blur-reveal-exit-tension: 170;
+  --vs-blur-reveal-exit-friction: 26;
+}
+.vs-js .vs-blur-reveal:not([data-vs-split]) { visibility: hidden; }
+.vs-blur-reveal-u {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  transform-origin: 50% 80%;
+  will-change: transform, opacity, filter;
+}
+.vs-blur-reveal[data-vs-done] .vs-blur-reveal-u { will-change: auto; }
+.vs-blur-reveal-w { display: inline-block; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .vs-blur-reveal-u { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+
+/* =========================================================================
+   Motion system
+   html[data-motion="on"] is set by an inline script in layout.tsx before
+   first paint (skipped for prefers-reduced-motion), so elements can start
+   hidden without a flash and still show when JS or motion is off.
+   ========================================================================= */
+
+/* --- TextReveal (split words / chars) --- */
+.tr-word { display: inline-block; white-space: nowrap; }
+.tr-mask {
+  display: inline-block;
+  /* clip-path keeps the text baseline intact, unlike overflow:hidden */
+  clip-path: inset(-0.12em -0.25em -0.2em -0.25em);
+}
+.tr[data-variant="blur"] .tr-mask { clip-path: none; }
+.tr-unit { display: inline-block; }
+.tr-atom { vertical-align: middle; }
+html[data-motion="on"] .tr:not([data-tr-ready]) .tr-unit { transform: translateY(118%); }
+html[data-motion="on"] .tr[data-variant="blur"]:not([data-tr-ready]) .tr-unit { transform: none; opacity: 0; }
+
+/* --- Reveal --- */
+html[data-motion="on"] [data-reveal]:not([data-reveal-ready]):not([data-reveal-stagger]) { opacity: 0; }
+html[data-motion="on"] [data-reveal="clip"]:not([data-reveal-ready]):not([data-reveal-stagger]),
+html[data-motion="on"] [data-reveal="clip-left"]:not([data-reveal-ready]):not([data-reveal-stagger]) { opacity: 1; clip-path: inset(100% 0 0 0); }
+html[data-motion="on"] [data-reveal-stagger]:not([data-reveal-ready]) > * { opacity: 0; }
+
+/* --- Hero entrance pre-state --- */
+html[data-motion="on"] :is([data-hero-fade], [data-hero-hide]):not([data-hero-ready] *) { opacity: 0; }
+
+/* --- ScrubText --- */
+.scrub-w { display: inline; }
+.scrub-atom { display: inline-block; vertical-align: middle; }
+html[data-motion="on"] .scrub:not([data-scrub-ready]) .scrub-w { opacity: var(--scrub-from, 0.18); }
+
+/* --- Grain overlay --- */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 1.2s steps(6) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* --- Spinning badge --- */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 22s linear infinite; }
+
+/* --- Scroll cue --- */
+@keyframes cue-drop {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(220%); }
+}
+.cue-drop { animation: cue-drop 2.2s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
+
+/* --- Outline display type --- */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--outline-color, #F3F0E8);
+}
+
+/* --- Edge fade for marquees and rails --- */
+.mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::after, .spin-slow, .cue-drop { animation: none; }
+}
+
+/* ── 3D hero (src/components/hero-3d-section.tsx) ──
+   Entrance choreography for the hero copy. Pure CSS so it runs from first
+   paint, before hydration, with no flash of unstyled text. */
+
+.h3d-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.h3d-line > span {
+  display: inline-block;
+  animation: h3d-rise 1.15s cubic-bezier(0.2, 0.75, 0.1, 1) both;
+  animation-delay: calc(var(--d, 0) * 1ms + 350ms);
+}
+
+.h3d-fade {
+  animation: h3d-fade 1s cubic-bezier(0.2, 0.75, 0.1, 1) both;
+  animation-delay: calc(var(--d, 0) * 1ms + 350ms);
+}
+
+.h3d-canvas {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.h3d-canvas-ready {
+  opacity: 1;
+}
+
+.h3d-cue-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.h3d-cue-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f3f0e8;
+  transform: translateY(-100%);
+  animation: h3d-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.h3d-rail-item[data-active="true"] .h3d-rail-label {
+  color: #f3f0e8;
+  opacity: 1;
+  translate: none;
+}
+
+.h3d-rail-item[data-active="true"] .h3d-rail-tick {
+  width: 28px;
+  background: #f3f0e8;
+}
+
+@keyframes h3d-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes h3d-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes h3d-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h3d-line > span,
+  .h3d-fade,
+  .h3d-cue-line::after {
+    animation: none;
+  }
+  .h3d-canvas {
+    transition: none;
+  }
+}
+
+/* ── Testimonials ─────────────────────────────────────────────────────────
+   The active story's progress bar doubles as its timer: when the fill
+   animation ends the next story shows, and pausing the animation pauses
+   the rotation. The marquee track holds its cards twice, so sliding it by
+   half its width loops without a seam. */
+@keyframes testimonial-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes marquee-x {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ── Process: the paper sheet ─────────────────────────────────────────────
+   how-we-work-section.tsx. A drafting sheet on the dark desk: paper grain
+   and a faint drawing grid, taped down, with a pencil route that the
+   terracotta ink draws over as you scroll. Each stage (.pp-step) and the
+   stamp get data-reached="true" once the ink passes them; until then they
+   wait hidden, but only when motion is on, so they always show without it. */
+.pp-sheet {
+  background-color: var(--color-cream);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.33  0 0 0 0 0.29  0 0 0 0 0.22  0.22 0 0 0 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    linear-gradient(rgba(8, 9, 11, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8, 9, 11, 0.04) 1px, transparent 1px);
+  background-size: 240px 240px, 28px 28px, 28px 28px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 90px rgba(133, 136, 124, 0.14),
+    0 50px 90px -30px rgba(0, 0, 0, 0.65);
+}
+
+/* Paper tape: translucent, with torn ends. */
+.pp-tape {
+  background: rgba(215, 207, 192, 0.7);
+  box-shadow: 0 1px 2px rgba(8, 9, 11, 0.1);
+  clip-path: polygon(2% 0, 98% 0, 100% 18%, 97% 36%, 100% 54%, 97% 72%, 100% 88%, 98% 100%, 2% 100%, 0 86%, 3% 68%, 0 50%, 3% 32%, 0 14%);
+}
+
+/* Big stage numerals, pressed into the paper. */
+.pp-num {
+  font-family: var(--font-display), "Arial Narrow", Impact, sans-serif;
+  font-weight: 700;
+  line-height: 0.8;
+  color: rgba(67, 67, 65, 0.14);
+  text-shadow: 0 1.5px 0 rgba(255, 255, 255, 0.95), 0 -1px 0 rgba(8, 9, 11, 0.06);
+}
+
+.pp-dot {
+  transition: background-color 0.4s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pp-step[data-reached="true"] .pp-dot {
+  background-color: var(--color-terracotta);
+  transform: scale(1.2);
+}
+.pp-step[data-reached="true"] .pp-node {
+  animation: pp-ping 0.9s ease-out 1;
+}
+@keyframes pp-ping {
+  from { box-shadow: 0 0 0 0 rgba(196, 109, 69, 0.45), 0 8px 18px rgba(8, 9, 11, 0.12); }
+  to { box-shadow: 0 0 0 16px rgba(196, 109, 69, 0), 0 8px 18px rgba(8, 9, 11, 0.12); }
+}
+
+.pp-fade,
+.pp-num {
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+html[data-motion="on"] .pp-step:not([data-reached="true"]) .pp-fade {
+  opacity: 0;
+  transform: translateY(14px);
+}
+html[data-motion="on"] .pp-step:not([data-reached="true"]) .pp-num {
+  opacity: 0;
+  transform: translateY(22%);
+}
+
+/* The "handed over" stamp thumps down when the ink reaches the end. */
+.pp-stamp {
+  color: var(--color-terracotta);
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  transform: rotate(-12deg);
+  transition:
+    opacity 0.2s ease,
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html[data-motion="on"] .pp-stamp:not([data-reached="true"]) {
+  opacity: 0;
+  transform: rotate(-30deg) scale(1.7);
+}
