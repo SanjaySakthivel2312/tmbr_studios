@@ -58,6 +58,10 @@ export const metadata: Metadata = {
     apple: "/images/timberfry-studios-mark.png",
   },
   keywords: [
+    "Timberfry",
+    "Timberfry Studios",
+    "Timberfry Coimbatore",
+    "Timberfry Interiors",
     "interior design Mettupalayam Coimbatore",
     "interior design Coimbatore",
     "teak furniture",
@@ -65,6 +69,30 @@ export const metadata: Metadata = {
     "interior architecture Tamil Nadu",
     "bespoke home decor",
     "pooja room design",
+    "luxury interior designers Coimbatore",
+    "home interior designers Coimbatore",
+    "interior design studio Mettupalayam",
+    "residential interior design Tamil Nadu",
+    "best interior designers Coimbatore",
+    "turnkey interior designers Coimbatore",
+    "custom furniture Coimbatore",
+    "handcrafted furniture Tamil Nadu",
+    "solid wood furniture",
+    "handcrafted teak furniture",
+    "bespoke furniture Coimbatore",
+    "traditional Tamil interior design",
+    "South Indian interior design",
+    "heritage interiors",
+    "modular kitchen design Coimbatore",
+    "living room interior design",
+    "bedroom interior design",
+    "custom wardrobe design",
+    "wooden pooja room design",
+    "Vastu pooja room",
+    "master bedroom design",
+    "home renovation Coimbatore",
+    "interior architects Coimbatore",
+    "bespoke teak interiors",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -96,6 +124,36 @@ export const viewport: Viewport = {
 
 const MOTION_FLAG_SCRIPT = `(function(){try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-motion","on")}catch(e){}})()`;
 
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "Timberfry Studios",
+      alternateName: ["Timberfry", "Timberfry Interiors"],
+      url: SITE_URL,
+    },
+    {
+      "@type": "HomeAndConstructionBusiness",
+      name: "Timberfry Studios",
+      alternateName: ["Timberfry", "Timberfry Interiors"],
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/timberfry-studios-mark.png`,
+      description: DESCRIPTION,
+      foundingDate: "2000",
+      telephone: "+91-95007-14721",
+      email: "timberfrystudios@gmail.com",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Mettupalayam, Coimbatore",
+        addressRegion: "Tamil Nadu",
+        postalCode: "641301",
+        addressCountry: "IN",
+      },
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -111,6 +169,10 @@ export default function RootLayout({
         {/* Flags motion before first paint so scroll/text reveals can start
             hidden without a flash (see "Motion system" in globals.css). */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_FLAG_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+        />
         {/* General Sans isn't on Google Fonts, so it still loads from Fontshare. */}
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
